@@ -95,8 +95,8 @@ void cover_worker_start();  //< Initialises the cover workker (on plugin init)
 void cover_worker_stop();   //< Cancels & joins the fetch thread (on plugin
                             // cleanup)
 void cover_cancel();        //< Cancels an ongoing cover art fetch
-void cover_to_presence(const String &artist,
-                       const String &album);  //< Queues a cover art fetch
+void cover_to_presence(const String& artist, const String& album,
+                       const String& file_path);  //< Queues a cover art fetch
 
 inline void on_playback_update_rpc(void *, void *) { playback_to_presence(); }
 
