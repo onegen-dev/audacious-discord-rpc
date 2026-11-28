@@ -19,6 +19,7 @@
 #include <string>
 #include <thread>
 
+#include "audacious-discord-rpc.hpp"
 #include "cover-cache.hpp"
 #include "fetch.hpp"
 
@@ -257,43 +258,53 @@ inline std::optional<std::string> cover_lookup(const std::string& artist,
                return std::nullopt;
           }
 
-          for (const CAAImage& image : caa_search.images) {
-               if (!image.front) continue;
-               std::string image_url;
-               if (image.thumbnails.contains("1200")) {
-                    image_url = image.thumbnails.at("1200");
-                    AUDINFO(
-                        "Discord RPC: CAA found a large front image (task "
-                        "%llu)\r\n",
-                        this_req_id);
-               } else if (image.thumbnails.contains("large")) {
-                    image_url = image.thumbnails.at("large");
-                    AUDINFO(
-                        "Discord RPC: CAA found a medium front image (task "
-                        "%llu)\r\n",
-                        this_req_id);
-               } else if (image.thumbnails.contains("small")) {
-                    image_url = image.thumbnails.at("small");
-                    AUDINFO(
-                        "Discord RPC: CAA found a small front image (task "
-                        "%llu)\r\n",
-                        this_req_id);
-               } else {
-                    image_url = image.image;
-                    AUDINFO(
-                        "Discord RPC: CAA found a direct-only front image "
-                        "(task %llu)\r\n",
-                        this_req_id);
+          auto find_image
+              = [&](bool include_front) -> std::optional<std::string> {
+               for (const CAAImage& image : caa_search.images) {
+                    if (!image.front && !include_front) continue;
+                    std::string image_url;
+                    if (image.thumbnails.contains("1200")) {
+                         image_url = image.thumbnails.at("1200");
+                         AUDINFO(
+                             "Discord RPC: CAA found a large image "
+                             "(task %llu)\r\n",
+                             this_req_id);
+                    } else if (image.thumbnails.contains("large")) {
+                         image_url = image.thumbnails.at("large");
+                         AUDINFO(
+                             "Discord RPC: CAA found a medium image "
+                             "(task %llu)\r\n",
+                             this_req_id);
+                    } else if (image.thumbnails.contains("small")) {
+                         image_url = image.thumbnails.at("small");
+                         AUDINFO(
+                             "Discord RPC: CAA found a small image "
+                             "(task %llu)\r\n",
+                             this_req_id);
+                    } else {
+                         image_url = image.image;
+                         AUDINFO(
+                             "Discord RPC: CAA found a direct-only image "
+                             "(task %llu)\r\n",
+                             this_req_id);
+                    }
+
+                    if (image_url.empty()) continue;
+                    cache.put(artist, album, image_url);
+                    return image_url;
                }
+               return std::nullopt;
+          };
 
-               if (image_url.empty()) continue;
-               cache.put(artist, album, image_url);
-               return image_url;
+          std::optional<std::string> front_image = find_image(false);
+          if (!front_image) {
+               AUDINFO("Discord RPC: CAA found no front images (task %llu)\r\n",
+                       this_req_id);
+               if (!aud_get_bool(PLUGIN_ID, "use_back_covers")) {
+                    return std::nullopt;
+               }
           }
-
-          AUDINFO("Discord RPC: CAA found no front images (task %llu)\r\n",
-                  this_req_id);
-          return std::nullopt;
+          return find_image(true);
      } while (++tries < FETCH_MAX_RETRIES);
 
      AUDINFO("Discord RPC: Cover fetch failed after %u retries (task %llu)\r\n",

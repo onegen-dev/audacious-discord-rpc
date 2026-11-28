@@ -39,6 +39,12 @@
 #     include <cstdlib>
 #endif
 
+#define PLUGIN_ID "discord-rpc"
+#define PLUGIN_NAME "Discord RPC"
+#define PLUGIN_URL "https://github.com/onegen-dev/audacious-discord-rpc"
+#define DISCORD_APP_ID "1428914566795890738"
+#define DISCORD_UPDATE_THROTTLE (int)15000  // [ms]
+
 #if (!(defined(DISABLE_RPC_CAF)) && !(DISABLE_RPC_CAF))
 #     include <cstring>
 #     include "cover-worker.hpp"
@@ -49,12 +55,6 @@
 #else
 #     define EXPORT __attribute__((visibility("default")))
 #endif
-
-#define PLUGIN_NAME "Discord RPC"
-#define PLUGIN_ID "discord-rpc"
-#define PLUGIN_URL "https://github.com/onegen-dev/audacious-discord-rpc"
-#define DISCORD_APP_ID "1428914566795890738"
-#define DISCORD_UPDATE_THROTTLE (int)15000  // [ms]
 
 /** Audacious mainloop function to send throttled RPC updates */
 inline QueuedFunc rpc_throttle;
