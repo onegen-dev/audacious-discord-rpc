@@ -51,6 +51,8 @@ const PreferencesWidget RPCPlugin::widgets[] = {
 #if (!(defined(DISABLE_RPC_CAF)) && !(DISABLE_RPC_CAF))
     WidgetCheck(N_("(UNSTABLE) Fetch album covers from MusicBrainz/CAA"),
                 WidgetBool(PLUGIN_ID, "fetch_covers")),
+    WidgetCheck(N_("Use back covers as a fallback"),
+                WidgetBool(PLUGIN_ID, "use_back_covers")),
 #endif
     WidgetCombo(N_("Status display"),
                 WidgetInt(PLUGIN_ID, "status_display_type"),
@@ -62,9 +64,14 @@ static_assert(DISCORD_DEFAULT_DISPLAY == 0,
 
 const char* const RPCPlugin::defaults[] = {
 #if (!(defined(DISABLE_RPC_CAF)) && !(DISABLE_RPC_CAF))
-    "fetch_covers", "FALSE",
+    "fetch_covers",
+    "FALSE",
+    "use_back_covers",
+    "FALSE",
 #endif
-    "status_display_type", "0", nullptr};
+    "status_display_type",
+    "0",
+    nullptr};
 
 const PluginPreferences RPCPlugin::prefs
     = {{widgets}, nullptr, nullptr, nullptr};
