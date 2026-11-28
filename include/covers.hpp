@@ -67,6 +67,14 @@ struct MBMedia {
 };
 
 /**
+ * MusicBrainz artist credit object
+ * @date 2026-11-28
+ */
+struct MBArtistCredit {
+     std::string name;
+};
+
+/**
  * MusicBrainz release object
  * @see https://musicbrainz.org/doc/MusicBrainz_API/Search#Release
  * @note Many fields in the schema irrelevant to this project are omitted.
@@ -84,6 +92,7 @@ struct MBRelease {
      std::string country;  // ISO 3166-1 alpha-2 code
      std::string barcode;
      std::vector<MBMedia> media;
+     std::vector<MBArtistCredit> artist_credit;
      unsigned int track_count = 1;
      unsigned int disc_count = 1;
 };
@@ -295,6 +304,10 @@ inline std::optional<std::string> get_mbid_by_isrc(
      // It is preferrable to use Digital Media release, other types of releases
      // might have missing cover art
      for (const MBRelease& release : mb_recording.releases) {
+          if (!release.artist_credit.empty()
+              && release.artist_credit[0].name == "Various Artists") {
+               continue;
+          }
           for (const MBMedia& media : release.media) {
                if (media.format == "Digital Media") {
                     AUDDBG(
@@ -307,6 +320,7 @@ inline std::optional<std::string> get_mbid_by_isrc(
           }
      }
 
+     // Best effort? Might return something unrelated
      std::string mbid = mb_recording.releases[0].id;
      AUDDBG("Discord RPC: MusicBrainz found release %s (task %llu)\r\n",
             mbid.c_str(), this_req_id);
