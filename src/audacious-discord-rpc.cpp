@@ -254,8 +254,11 @@ void playback_to_presence() {
           String album_artist = tuple.get_str(Tuple::AlbumArtist);
           bool has_album_artist = !audstr_empty(album_artist);
 
+          String file_path = String(uri_to_filename(aud_drct_get_filename()));
+
           AUDINFO("Discord RPC: New cover fetch task starting...\r\n");
-          cover_to_presence(has_album_artist ? album_artist : artist, album);
+          cover_to_presence(has_album_artist ? album_artist : artist, album,
+                            file_path);
      }
 }
 
@@ -295,8 +298,16 @@ void cover_worker_stop() {
 
 void cover_cancel() { cover_worker.cancel(); }
 
-void cover_to_presence(const String& artist, const String& album) {
-     cover_worker.submit((const char*)artist, (const char*)album);
+void cover_to_presence(const String& artist, const String& album,
+                       const String& file_path) {
+     // Avoid constructing string from null
+     // File path is null if using "Play CD"
+     std::optional<std::string> file_path_value = std::nullopt;
+     if ((const char*)file_path != nullptr) {
+          file_path_value = file_path;
+     }
+     cover_worker.submit((const char*)artist, (const char*)album,
+                         file_path_value);
 }
 
 #else
@@ -305,7 +316,7 @@ void cover_to_presence(const String& artist, const String& album) {
 void cover_worker_start() {}
 void cover_worker_stop() {}
 void cover_cancel() {}
-void cover_to_presence(const String&, const String&) {}
+void cover_to_presence(const String&, const String&, const String&) {}
 
 #endif
 

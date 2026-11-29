@@ -71,12 +71,13 @@ class CoverWorker {
           if (this->thread.joinable()) this->thread.join();
      }
 
-     void submit(std::string artist, std::string album) {
+     void submit(std::string artist, std::string album,
+                 std::optional<std::string> file_path) {
           {
                std::lock_guard<std::mutex> lk(this->lock);
                this->job_stop.request_stop();  // Supersede the request
-               pending
-                   = FetchJob{++last_id, std::move(artist), std::move(album)};
+               pending = FetchJob{++last_id, std::move(artist),
+                                  std::move(album), std::move(file_path)};
           }
           wake.notify_one();
      }
@@ -92,6 +93,7 @@ class CoverWorker {
           unsigned long long id = 0;
           std::string artist;
           std::string album;
+          std::optional<std::string> file_path;
      };
 
      /** @brief Body of the worker thread (take a request, run it, repeat). */
@@ -110,8 +112,8 @@ class CoverWorker {
                              // change
 
                try {
-                    auto url
-                        = cover_lookup(job.artist, job.album, stop, job.id);
+                    auto url = cover_lookup(job.artist, job.album,
+                                            job.file_path, stop, job.id);
                     if (url && !url->empty() && !stop.stop_requested())
                          on_result(job.id, *url, stop);
                     else
