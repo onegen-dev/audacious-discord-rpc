@@ -300,8 +300,14 @@ void cover_cancel() { cover_worker.cancel(); }
 
 void cover_to_presence(const String& artist, const String& album,
                        const String& file_path) {
+     // Avoid constructing string from null
+     // File path is null if using "Play CD"
+     std::optional<std::string> file_path_value = std::nullopt;
+     if ((const char*)file_path != nullptr) {
+          file_path_value = file_path;
+     }
      cover_worker.submit((const char*)artist, (const char*)album,
-                         (const char*)file_path);
+                         file_path_value);
 }
 
 #else

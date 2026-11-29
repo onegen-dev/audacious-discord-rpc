@@ -331,12 +331,10 @@ inline std::optional<std::string> get_mbid_by_isrc(
 /* === Exported Function === */
 
 // TODO: Function this big probably should not be in a header file.
-inline std::optional<std::string> cover_lookup(const std::string& artist,
-                                               const std::string& album,
-                                               const std::string& file_path,
-                                               std::stop_token stop = {},
-                                               unsigned long long this_req_id
-                                               = 0) {
+inline std::optional<std::string> cover_lookup(
+    const std::string& artist, const std::string& album,
+    const std::optional<std::string>& file_path, std::stop_token stop = {},
+    unsigned long long this_req_id = 0) {
      // Cache
      auto cache_res = cache.get(artist, album);
      if (cache_res.has_value()) {
@@ -348,8 +346,8 @@ inline std::optional<std::string> cover_lookup(const std::string& artist,
 
      std::string isrc;
      bool isrc_not_found = false;
-     if (file_path.ends_with(".flac")) {
-          std::ifstream file(file_path, std::ios::binary);
+     if (file_path && file_path->ends_with(".flac")) {
+          std::ifstream file(*file_path, std::ios::binary);
           isrc = extract_isrc_flac(file);
      }
 

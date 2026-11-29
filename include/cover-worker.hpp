@@ -71,7 +71,8 @@ class CoverWorker {
           if (this->thread.joinable()) this->thread.join();
      }
 
-     void submit(std::string artist, std::string album, std::string file_path) {
+     void submit(std::string artist, std::string album,
+                 std::optional<std::string> file_path) {
           {
                std::lock_guard<std::mutex> lk(this->lock);
                this->job_stop.request_stop();  // Supersede the request
@@ -92,7 +93,7 @@ class CoverWorker {
           unsigned long long id = 0;
           std::string artist;
           std::string album;
-          std::string file_path;
+          std::optional<std::string> file_path;
      };
 
      /** @brief Body of the worker thread (take a request, run it, repeat). */
